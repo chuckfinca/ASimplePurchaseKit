@@ -14,10 +14,20 @@ final class StoreKitTests: XCTestCase {
     private var service: PurchaseService!
 
     override func setUp() async throws {
+        let system = ProcessInfo.processInfo.operatingSystemVersion
+        try XCTSkipIf(
+            system.majorVersion == 26 && [4, 5].contains(system.minorVersion),
+            "On iOS 26.4 and 26.5, SKTestSession fails to save its configuration (SKInternalErrorDomain 3), so no products load."
+        )
+
         session = try SKTestSession(configurationFileNamed: "Store")
         session.resetToDefaultState()
         session.clearTransactions()
         session.disableDialogs = true
+        try await waitUntil("the last test's purchases are gone") {
+            for await _ in Transaction.currentEntitlements { return false }
+            return true
+        }
 
         service = PurchaseService(config: PurchaseConfig(productIDs: [monthly, yearly, lifetime, coins]))
         try await waitUntil("the products load") {
@@ -27,7 +37,7 @@ final class StoreKitTests: XCTestCase {
 
     override func tearDown() async throws {
         service = nil
-        session.clearTransactions()
+        session?.clearTransactions()
         session = nil
     }
 
@@ -193,7 +203,7 @@ final class StoreKitTests: XCTestCase {
         let deadline = Date().addingTimeInterval(30)
         while await !isTrue() {
             guard Date() < deadline else {
-                XCTFail("Timed out waiting until \(event); entitlement: \(service.entitlementStatus)", line: line)
+                XCTFail("Timed out waiting until \(event)", line: line)
                 throw XCTestError(.timeoutWhileWaiting)
             }
             try await Task.sleep(for: .milliseconds(100))
