@@ -1,0 +1,35 @@
+# Example.xcodeproj is generated from this by `xcodegen`.
+name: Example
+options:
+  bundleIdPrefix: io.appsimple.purchasekit
+  deploymentTarget: { iOS: "16.4" }
+packages:
+  ASimplePurchaseKit: { path: .. }
+settings:
+  SWIFT_VERSION: "6.0"
+  GENERATE_INFOPLIST_FILE: YES
+targets:
+  Example:
+    type: application
+    platform: iOS
+    sources: [ExampleApp.swift, Store.storekit]
+    dependencies:
+      - package: ASimplePurchaseKit
+    settings:
+      INFOPLIST_KEY_UILaunchScreen_Generation: YES
+  # In the app's project and not the package: SKTestSession only works inside an app.
+  StoreKitTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "17.0"
+    sources: [StoreKitTests, Store.storekit]
+    dependencies:
+      - target: Example
+schemes:
+  Example:
+    build:
+      targets: { Example: all }
+    run:
+      storeKitConfiguration: Store.storekit
+    test:
+      targets: [StoreKitTests]

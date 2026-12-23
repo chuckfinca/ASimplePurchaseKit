@@ -1,0 +1,24 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: macos-26
+    env:
+      DESTINATION: platform=iOS Simulator,name=iPhone 17
+    steps:
+      - uses: actions/checkout@v4
+      # Booted first: SKTestSession finds no products on a simulator that xcodebuild has only just started.
+      - name: Start the simulator
+        run: xcrun simctl bootstatus 'iPhone 17' -b
+      - name: Unit tests
+        run: xcodebuild test -scheme ASimplePurchaseKit -destination "$DESTINATION"
+      - name: StoreKit tests, in the example app
+        run: xcodebuild test -project Example/Example.xcodeproj -scheme Example -destination "$DESTINATION"

@@ -3,14 +3,10 @@
 /Packages
 xcuserdata/
 DerivedData/
-.swiftpm
+.swiftpm/configuration/registries.json
+.swiftpm/xcode/package.xcworkspace/contents.xcworkspacedata
 .netrc
 
-*.xcodeproj
-*.xcworkspace
-*info.plist
-
-
-## Local dev
+# local tooling
 .extractrc
 .claude
